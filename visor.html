@@ -74,19 +74,24 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   padding:8px;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;
-  touch-action:pan-x pan-y;    /* permitimos scroll nativo, bloqueamos pinch-zoom del navegador */
+  touch-action:pan-x pan-y;
 }
 #escena::-webkit-scrollbar{width:10px;height:10px}
 #escena::-webkit-scrollbar-track{background:#111}
 #escena::-webkit-scrollbar-thumb{background:#444;border-radius:5px}
 
 #espaciador{
-  margin:auto;   /* centra si cabe, alinea arriba-izq si desborda */
+  margin:auto;
   flex-shrink:0;
 }
 #libro{
   transform-origin:top left;
   will-change:transform;
+}
+
+/* ---------- Fondo negro para el libro y las páginas vacías ---------- */
+#libro, .stf__block, .stf__item, .stf__page {
+  background-color: #000 !important;
 }
 
 /* ---------- Aviso de carga ---------- */
@@ -102,7 +107,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #aviso a{color:var(--amarillo)}
 #aviso progress{width:min(360px,80vw);height:16px;accent-color:var(--amarillo)}
 
-/* ---------- Móvil ---------- */
+/* ---------- Móvil (Vista normal) ---------- */
 @media (max-width:640px){
   body{font-size:.95rem}
   .barra{
@@ -118,6 +123,115 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   #pag{min-width:5.5em;font-size:.9rem}
   #nivel{min-width:3.4em;font-size:.85rem}
   #escena{padding:4px}
+}
+
+/* ---------- Pantalla Completa: Interfaz flotante con estética original ---------- */
+body.pantalla-completa {
+  grid-template-rows: 1fr; /* La escena toma todo el alto */
+}
+
+body.pantalla-completa .barra {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
+  max-width: 650px;
+  /* Fondo amarillo original pero ligeramente translúcido */
+  background: rgba(255, 210, 63, 0.92); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px solid #0d1245;
+  border-radius: 12px; /* Borde redondeado para efecto de isla flotante */
+  padding: 8px 12px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  color: var(--tinta);
+}
+
+/* Ocultamos título y botón volver en pantalla completa */
+body.pantalla-completa .volver,
+body.pantalla-completa h1 {
+  display: none !important;
+}
+
+body.pantalla-completa .ctrl {
+  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Mantener el estilo original de los botones */
+body.pantalla-completa button {
+  background: var(--rojo);
+  color: #fff;
+  border: 2px solid var(--tinta);
+  box-shadow: 2px 2px 0 var(--tinta);
+  min-height: 36px;
+}
+body.pantalla-completa button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+body.pantalla-completa button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--tinta);
+}
+body.pantalla-completa button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--amarillo);
+}
+
+/* Restaurar tipografía y colores originales en textos */
+body.pantalla-completa #pag {
+  color: var(--tinta);
+  font-weight: 700;
+}
+body.pantalla-completa #nivel {
+  color: var(--tinta);
+  font-weight: 700;
+}
+body.pantalla-completa .zoom {
+  border-left-color: rgba(28,36,104,.25);
+}
+
+body.pantalla-completa #escena {
+  padding: 8px;
+  padding-bottom: 90px; /* Deja espacio para la barra flotante */
+}
+
+/* Ajustes específicos de pantalla completa en móvil */
+@media (max-width: 640px) {
+  body.pantalla-completa .barra {
+    bottom: 8px;
+    width: calc(100% - 12px);
+    padding: 6px 8px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  body.pantalla-completa button {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 4px 6px;
+  }
+  body.pantalla-completa .txt {
+    display: none; /* Nos aseguramos que en móvil no haya texto extra */
+  }
+  body.pantalla-completa #pag {
+    min-width: 4.5em;
+    font-size: 0.85rem;
+  }
+  body.pantalla-completa #nivel {
+    min-width: 3em;
+    font-size: 0.85rem;
+  }
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -183,11 +297,10 @@ let total = 0;
 let actual = 0;
 let zoom = 1;
 let baseW = 0, baseH = 0;
-let libroW = 0, libroH = 0;      // tamaño real del libro abierto
-let modoDoble = false;           // true = 2 páginas, false = 1 página
-let imagenes = [];               // se guardan para poder recrear el flip
+let libroW = 0, libroH = 0;
+let modoDoble = false;
+let imagenes = [];
 
-/* Móvil (o pantalla estrecha) -> una sola página a la vez */
 const mqUnaPagina = matchMedia('(max-width: 700px)');
 
 /* ---------- Avisos ---------- */
@@ -224,20 +337,20 @@ function leerRegistro(id) {
   });
 }
 
-/* ---------- Medir páginas ---------- */
+/* ---------- Medir páginas (optimizado) ---------- */
 async function medirPaginas() {
   const dims = [];
-  for (let n = 1; n <= total; n++) {
+  const muestra = Math.min(total, 15); 
+  for (let n = 1; n <= muestra; n++) {
     const p = await pdf.getPage(n);
     const vp = p.getViewport({ scale: 1 });
     dims.push({ w: vp.width, h: vp.height });
     p.cleanup();
-    if (n % 20 === 0) await new Promise(r => setTimeout(r, 0));
   }
   return dims;
 }
 
-/* ---------- Render de una página centrada en un lienzo uniforme ---------- */
+/* ---------- Render de una página (optimizado) ---------- */
 async function renderPage(n) {
   const page = await pdf.getPage(n);
   const b = page.getViewport({ scale: 1 });
@@ -259,8 +372,9 @@ async function renderPage(n) {
 
   ctx.drawImage(tmp, Math.floor((baseW - tmp.width) / 2), Math.floor((baseH - tmp.height) / 2));
 
-  const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.9));
-  return URL.createObjectURL(blob);
+  return new Promise(resolve => {
+    out.toBlob(blob => resolve(URL.createObjectURL(blob)), 'image/jpeg', 0.8);
+  });
 }
 
 /* ---------- Zoom + pan ---------- */
@@ -302,7 +416,7 @@ function actualizarControles() {
 
   if (modoDoble) {
     if (actual <= 0) {
-      $('#pag').textContent = 'Pág. 1 / ' + total;            // portada sola
+      $('#pag').textContent = 'Pág. 1 / ' + total;
     } else {
       const izq = actual + 1;
       const der = actual + 2;
@@ -322,7 +436,6 @@ $('#mas').onclick = () => setZoom(zoom * 1.25);
 $('#menos').onclick = () => setZoom(zoom / 1.25);
 $('#ajustar').onclick = resetZoom;
 
-/* ---------- Crear / recrear el libro (1 o 2 páginas) ---------- */
 function crearFlip(indice = 0) {
   if (flip) {
     try { flip.destroy(); } catch (e) { /* ignorar */ }
@@ -330,7 +443,7 @@ function crearFlip(indice = 0) {
   }
   libro.replaceChildren();
 
-  modoDoble = !mqUnaPagina.matches;   // móvil => una página a la vez
+  modoDoble = !mqUnaPagina.matches;
   libroW = modoDoble ? baseW * 2 : baseW;
   libroH = baseH;
   zoom = 1;
@@ -339,10 +452,10 @@ function crearFlip(indice = 0) {
     width: baseW,
     height: baseH,
     size: 'fixed',
-    usePortrait: !modoDoble,          // responsive: 1 página en móvil
-    mobileScrollSupport: false,       // swipe habilitado
-    disableFlipByClick: true,         // evita cambios accidentales al tocar
-    showCover: true,                  // la portada se muestra sola
+    usePortrait: !modoDoble,
+    mobileScrollSupport: false,
+    disableFlipByClick: true,
+    showCover: true,
     maxShadowOpacity: 0.5,
     flippingTime: 800,
     swipeDistance: 30
@@ -365,7 +478,6 @@ function crearFlip(indice = 0) {
   requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
 }
 
-/* Al cruzar el punto de ruptura (móvil <-> escritorio) se reconstruye */
 function alCambiarModo() {
   if (!flip || !imagenes.length) return;
   let pag = 0;
@@ -403,6 +515,9 @@ function sincronizarBotonPantalla() {
   btnPantalla.setAttribute('aria-label', activo ? 'Salir de pantalla completa' : 'Pantalla completa');
   const txt = btnPantalla.querySelector('.txt');
   if (txt) txt.textContent = activo ? ' Salir' : ' Pantalla completa';
+
+  // Activa la clase que oculta la barra y la vuelve flotante
+  document.body.classList.toggle('pantalla-completa', activo);
 
   escena.scrollTo(0, 0);
   requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
@@ -490,7 +605,7 @@ addEventListener('orientationchange', () => {
   setTimeout(() => requestAnimationFrame(aplicarZoom), 300);
 });
 
-/* ---------- Arranque ---------- */
+/* ---------- Arranque (Optimizado en paralelo) ---------- */
 (async () => {
   try {
     const param = new URLSearchParams(location.search).get('id');
@@ -508,17 +623,18 @@ addEventListener('orientationchange', () => {
     pdf = await pdfjsLib.getDocument({ data: await reg.archivo.arrayBuffer() }).promise;
     total = pdf.numPages;
 
-    mostrarAviso('Analizando ' + total + ' páginas…');
+    mostrarAviso('Analizando dimensiones…');
     const dims = await medirPaginas();
 
-    /* Orientación mayoritaria -> lienzo uniforme (vertical u horizontal) */
     const landscape = dims.filter(d => d.w > d.h);
     const portrait  = dims.filter(d => d.w <= d.h);
     const mayoria   = landscape.length > portrait.length ? landscape : portrait;
 
     const mw = Math.max(...mayoria.map(d => d.w));
     const mh = Math.max(...mayoria.map(d => d.h));
-    const factor = Math.min(2.5, 2200 / Math.max(mw, mh));
+    
+    // Resolución a 1600px para renderizado rápido y de buena calidad
+    const factor = Math.min(2.5, 1600 / Math.max(mw, mh));
     baseW = Math.max(1, Math.floor(mw * factor));
     baseH = Math.max(1, Math.floor(mh * factor));
 
@@ -526,14 +642,26 @@ addEventListener('orientationchange', () => {
     prog.max = total;
     prog.value = 0;
     imagenes = [];
-    for (let n = 1; n <= total; n++) {
-      mostrarAviso('Preparando página ' + n + ' de ' + total + '…');
-      prog.value = n;
-      imagenes.push(await renderPage(n));
-      if (n % 2 === 0) await new Promise(r => setTimeout(r, 0));
+    
+    // Procesamiento en paralelo (lotes de 4) para acelerar la carga
+    const BATCH_SIZE = 4;
+    for (let i = 1; i <= total; i += BATCH_SIZE) {
+      const batch = [];
+      const end = Math.min(i + BATCH_SIZE - 1, total);
+      
+      mostrarAviso('Preparando páginas ' + i + ' a ' + end + ' de ' + total + '…');
+      
+      for (let n = i; n <= end; n++) {
+        batch.push(renderPage(n));
+      }
+      
+      const urls = await Promise.all(batch);
+      imagenes.push(...urls);
+      
+      prog.value = end;
     }
+    
     ocultarAviso();
-
     crearFlip(0);
   } catch (e) {
     console.error(e);
