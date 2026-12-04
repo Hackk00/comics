@@ -1,0 +1,353 @@
+:root {
+  --tinta: #1c2468;
+  --amarillo: #ffd23f;
+  --rojo: #e63b2e
+}
+* {
+  box-sizing: border-box
+}
+html, body {
+  height: 100%;
+  margin: 0
+}
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  color: #fff;
+  background: #000;
+  font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+  font-size: 1rem;
+  height: 100vh;
+  height: 100dvh;
+}
+/* ---------- Barra superior ---------- */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  background: var(--amarillo);
+  color: var(--tinta);
+  border-bottom: 4px solid #0d1245;
+  z-index: 2;
+}
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+  border-radius: 0;
+}
+h1 {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+  font: 400 1.5rem Bangers, Impact, sans-serif;
+  letter-spacing: .05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px
+}
+#pag {
+  min-width: 6.5em;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap
+}
+button {
+  font: 700 1rem 'Comic Neue', 'Comic Sans MS', cursive;
+  cursor: pointer;
+  color: #fff;
+  background: var(--rojo);
+  border: 3px solid var(--tinta);
+  box-shadow: 3px 3px 0 var(--tinta);
+  padding: 6px 14px;
+  min-height: 36px;
+  transition: transform .12s, box-shadow .12s;
+}
+button:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--tinta)
+}
+button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--tinta)
+}
+button:disabled {
+  opacity: .45;
+  cursor: default
+}
+button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--amarillo)
+}
+a:focus-visible, button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 3px solid rgba(28, 36, 104, .25);
+}
+.zoom button {
+  min-width: 2.4em;
+  padding: 6px 10px
+}
+#nivel {
+  min-width: 4em;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums
+}
+/* ---------- Zona de lectura: negro puro ---------- */
+
+#escena {
+  display: flex;
+  overflow: auto;
+  background: #000;
+  padding: 8px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+#escena::-webkit-scrollbar {
+  width: 10px;
+  height: 10px
+}
+#escena::-webkit-scrollbar-track {
+  background: #111
+}
+#escena::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 5px
+}
+#espaciador {
+  margin: auto;
+  flex-shrink: 0;
+}
+#libro {
+  transform-origin: top left;
+  will-change: transform;
+}
+/* ---------- Fondo negro para el libro y las páginas vacías ---------- */
+
+#libro, .stf__block, .stf__item, .stf__page {
+  background-color: #000 !important;
+}
+/* ---------- Aviso de carga ---------- */
+
+#aviso {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(0, 0, 0, .9);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+#aviso[hidden] {
+  display: none
+}
+#aviso p {
+  margin: 0;
+  max-width: 36em;
+  line-height: 1.5
+}
+#aviso a {
+  color: var(--amarillo)
+}
+#aviso progress {
+  width: min(360px, 80vw);
+  height: 16px;
+  accent-color: var(--amarillo)
+}
+/* ---------- Móvil (Vista normal) ---------- */
+
+@media (max-width:640px) {
+  body {
+    font-size: .95rem
+  }
+  .barra {
+    padding: 6px 10px;
+    gap: 6px 8px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+  }
+  h1 {
+    font-size: 1.1rem;
+    flex-basis: auto
+  }
+  .volver .txt {
+    display: none
+  }
+  .ctrl {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 6px
+  }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 10px;
+    font-size: .95rem
+  }
+  button .txt {
+    display: none
+  }
+  .zoom {
+    border-left: none;
+    padding-left: 0;
+    gap: 2px
+  }
+  #pag {
+    min-width: 5.5em;
+    font-size: .9rem
+  }
+  #nivel {
+    min-width: 3.4em;
+    font-size: .85rem
+  }
+  #escena {
+    padding: 4px
+  }
+}
+/* ---------- Pantalla Completa: Interfaz flotante con estética original ---------- */
+
+body.pantalla-completa {
+  grid-template-rows: 1fr;
+  /* La escena toma todo el alto */
+}
+body.pantalla-completa .barra {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
+  max-width: 650px;
+  /* Fondo amarillo original pero ligeramente translúcido */
+  background: rgba(255, 210, 63, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px solid #0d1245;
+  border-radius: 12px;
+  /* Borde redondeado para efecto de isla flotante */
+  padding: 8px 12px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  color: var(--tinta);
+}
+/* Ocultamos título y botón volver en pantalla completa */
+
+body.pantalla-completa .volver, body.pantalla-completa h1 {
+  display: none !important;
+}
+body.pantalla-completa .ctrl {
+  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+/* Mantener el estilo original de los botones */
+
+body.pantalla-completa button {
+  background: var(--rojo);
+  color: #fff;
+  border: 2px solid var(--tinta);
+  box-shadow: 2px 2px 0 var(--tinta);
+  min-height: 36px;
+}
+body.pantalla-completa button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+body.pantalla-completa button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--tinta);
+}
+body.pantalla-completa button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--amarillo);
+}
+/* Restaurar tipografía y colores originales en textos */
+
+body.pantalla-completa #pag {
+  color: var(--tinta);
+  font-weight: 700;
+}
+body.pantalla-completa #nivel {
+  color: var(--tinta);
+  font-weight: 700;
+}
+body.pantalla-completa .zoom {
+  border-left-color: rgba(28, 36, 104, .25);
+}
+body.pantalla-completa #escena {
+  padding: 8px;
+  padding-bottom: 90px;
+  /* Deja espacio para la barra flotante */
+}
+/* Ajustes específicos de pantalla completa en móvil */
+
+@media (max-width: 640px) {
+  body.pantalla-completa .barra {
+    bottom: 8px;
+    width: calc(100% - 12px);
+    padding: 6px 8px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  body.pantalla-completa button {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 4px 6px;
+  }
+  body.pantalla-completa .txt {
+    display: none;
+    /* Nos aseguramos que en móvil no haya texto extra */
+  }
+  body.pantalla-completa #pag {
+    min-width: 4.5em;
+    font-size: 0.85rem;
+  }
+  body.pantalla-completa #nivel {
+    min-width: 3em;
+    font-size: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  button {
+    transition: none
+  }
+  #libro {
+    will-change: auto
+  }
+}
