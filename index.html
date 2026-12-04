@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de cómics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#1c2468;--amarillo:#ffd23f;--rojo:#e63b2e;--papel:#eef3f8}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--tinta);
+  font-family:'Comic Neue','Comic Sans MS',cursive,sans-serif;font-size:1.05rem;
+  background:radial-gradient(circle,rgba(28,36,104,.16) 1.6px,transparent 2px) 0 0/16px 16px,var(--papel);
+}
+main{max-width:1000px;margin:0 auto;padding:40px 20px 60px}
+.titulo{
+  display:inline-block;background:var(--amarillo);border:4px solid var(--tinta);
+  box-shadow:8px 8px 0 var(--tinta);padding:10px 28px 4px;transform:rotate(-1.5deg);margin:0 0 36px;
+}
+h1{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.05em;margin:0;line-height:1.1}
+.acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
+.btn{
+  font:700 1.15rem 'Comic Neue','Comic Sans MS',cursive;cursor:pointer;color:#fff;background:var(--rojo);
+  border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:10px 22px;
+  transition:transform .12s,box-shadow .12s;
+}
+.btn.claro{background:#fff;color:var(--tinta)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--tinta)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--tinta)}
+.btn:focus-visible,.panel:focus-visible,#buscar:focus-visible{outline:4px solid var(--tinta);outline-offset:4px}
+#buscar:focus-visible{outline-color:var(--rojo)}
+.buscador{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 6px}
+.buscador label{font-weight:700}
+#buscar{
+  flex:1 1 240px;max-width:420px;padding:9px 14px;color:var(--tinta);background:#fff;
+  border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);border-radius:0;
+  font:700 1.05rem 'Comic Neue','Comic Sans MS',cursive;
+  -webkit-appearance:none;appearance:none;
+}
+#buscar::placeholder{color:#7b83b0;font-weight:400}
+#buscar:disabled{opacity:.45;box-shadow:2px 2px 0 var(--tinta);cursor:not-allowed}
+#estado{min-height:1.6em;margin:10px 0 26px;font-weight:700}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px;list-style:none;margin:0;padding:0}
+.panel{
+  display:block;height:100%;text-decoration:none;color:var(--tinta);background:#fff;
+  border:3px solid var(--tinta);border-left-width:14px;border-left-color:var(--rojo);
+  box-shadow:6px 6px 0 var(--tinta);padding:16px 16px 14px;
+  transition:transform .12s,box-shadow .12s;
+}
+.panel:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--tinta)}
+.panel:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--tinta)}
+.panel b{display:block;font-size:1.2rem;line-height:1.25;word-break:break-word}
+.panel small{display:block;margin-top:8px;opacity:.8;word-break:break-word}
+.vacio{font-size:1.2rem;max-width:34em}
+@media (prefers-reduced-motion:reduce){.btn,.panel{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="titulo"><h1>Biblioteca de cómics</h1></div>
+
+  <div class="acciones">
+    <button class="btn" id="elegir" type="button">Elegir carpeta</button>
+    <button class="btn claro" id="quitar" type="button" hidden>Quitar lista</button>
+    <input id="carpeta" type="file" webkitdirectory multiple hidden>
+  </div>
+
+  <div class="buscador">
+    <label for="buscar">Buscar</label>
+    <input id="buscar" type="search" placeholder="Escribe parte del nombre… (varias palabras = todas deben aparecer)"
+           autocomplete="off" spellcheck="false" disabled>
+  </div>
+
+  <p id="estado" role="status"></p>
+  <ul class="lista" id="lista"></ul>
+</main>
+
+<script>
+const DB = 'visorComic', ST = 'pdfs';
+const $ = s => document.querySelector(s);
+
+/* ---------- IndexedDB (aquí se guardan los PDFs para pasarlos al visor) ---------- */
+const abrirDB = () => new Promise((ok, err) => {
+  const r = indexedDB.open(DB, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' });
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => err(r.error);
+});
+
+async function guardar(archivos) {
+  const db = await abrirDB();
+  await new Promise((ok, err) => {
+    const t = db.transaction(ST, 'readwrite');
+    const s = t.objectStore(ST);
+    s.clear();
+    archivos.forEach((f, i) => s.put({
+      id: i, nombre: f.name, ruta: f.webkitRelativePath || f.name, tamano: f.size, archivo: f
+    }));
+    t.oncomplete = ok;
+    t.onerror = t.onabort = () => err(t.error);
+  });
+  db.close();
+}
+
+async function leerTodo() {
+  const db = await abrirDB();
+  const lista = await new Promise((ok, err) => {
+    const r = db.transaction(ST).objectStore(ST).getAll();
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => err(r.error);
+  });
+  db.close();
+  return lista;
+}
+
+async function vaciar() {
+  const db = await abrirDB();
+  await new Promise(ok => {
+    const t = db.transaction(ST, 'readwrite');
+    t.objectStore(ST).clear();
+    t.oncomplete = ok;
+  });
+  db.close();
+}
+
+/* ---------- Interfaz ---------- */
+const mb = n => (n / 1048576).toFixed(1) + ' MB';
+
+let todos = [];   // lista completa, sin filtrar
+
+/* Sin acentos, sin mayúsculas: así «corazon» encuentra «Corazón» */
+const normalizar = t => String(t || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* Devuelve los PDFs que coinciden con lo escrito.
+   Cada palabra debe aparecer en el nombre o en la ruta. */
+function filtrados() {
+  const q = normalizar($('#buscar').value).trim();
+  if (!q) return todos;
+  const partes = q.split(/\s+/).filter(Boolean);
+  return todos.filter(r => {
+    const texto = normalizar(r.nombre + ' ' + r.ruta);
+    return partes.every(p => texto.includes(p));
+  });
+}
+
+function pintar() {
+  const ul = $('#lista');
+  const q = $('#buscar').value.trim();
+  const lista = filtrados();
+
+  ul.replaceChildren();
+  $('#quitar').hidden = todos.length === 0;
+  $('#buscar').disabled = todos.length === 0;
+
+  if (!todos.length) {
+    $('#estado').textContent = 'Elige una carpeta con PDF y aquí aparecerán sus archivos.';
+    return;
+  }
+  if (!lista.length) {
+    $('#estado').textContent = 'Ningún PDF coincide con «' + q + '».';
+    return;
+  }
+
+  const carpeta = todos[0].ruta.includes('/') ? todos[0].ruta.split('/')[0] : '';
+  let msg = q
+    ? lista.length + ' de ' + todos.length + ' PDF'
+    : lista.length + ' PDF';
+  if (carpeta) msg += ' en la carpeta «' + carpeta + '»';
+  if (q) msg += ' · filtro: «' + q + '»';
+  $('#estado').textContent = msg;
+
+  for (const r of lista) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'panel';
+    a.href = 'visor.html?id=' + r.id;
+    const b = document.createElement('b');
+    b.textContent = r.nombre.replace(/\.pdf$/i, '');
+    const s = document.createElement('small');
+    const sub = r.ruta.split('/').slice(1, -1).join(' / ');
+    s.textContent = (sub ? sub + ' · ' : '') + mb(r.tamano);
+    a.append(b, s);
+    li.append(a);
+    ul.append(li);
+  }
+}
+
+$('#elegir').onclick = () => $('#carpeta').click();
+$('#buscar').addEventListener('input', pintar);
+$('#buscar').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.target.value = ''; pintar(); }
+});
+
+$('#carpeta').onchange = async e => {
+  const pdfs = [...e.target.files]
+    .filter(f => /\.pdf$/i.test(f.name))
+    .sort((a, b) => (a.webkitRelativePath || a.name)
+      .localeCompare(b.webkitRelativePath || b.name, 'es', { numeric: true }));
+  e.target.value = '';
+  if (!pdfs.length) {
+    $('#estado').textContent = 'No se encontraron archivos PDF en esa carpeta. Prueba con otra.';
+    return;
+  }
+  $('#estado').textContent = 'Preparando ' + pdfs.length + ' archivos…';
+  try {
+    await guardar(pdfs);
+    todos = await leerTodo();
+    $('#buscar').value = '';
+    pintar();
+  } catch (err) {
+    $('#estado').textContent = 'No se pudo guardar la lista (' + (err && err.name || 'error') +
+      '). Revisa el espacio disponible del navegador o elige una carpeta con menos archivos.';
+  }
+};
+
+$('#quitar').onclick = async () => {
+  await vaciar();
+  todos = [];
+  $('#buscar').value = '';
+  pintar();
+};
+
+leerTodo().then(l => { todos = l; pintar(); }).catch(() => {
+  $('#estado').textContent = 'Este navegador no permite guardar la lista. Abre la página desde un servidor (http://) y no en modo privado.';
+});
+</script>
+</body>
+</html>
