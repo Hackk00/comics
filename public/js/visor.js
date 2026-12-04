@@ -309,7 +309,7 @@ function crearFlip(indice = 0) {
       disableFlipByClick: false,
       showCover: true,
       maxShadowOpacity: 0.5,
-      flippingTime: 800,
+      flippingTime: 450,
       swipeDistance: 30
     });
     flip.loadFromImages(imagenes);
