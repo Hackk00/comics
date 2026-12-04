@@ -150,15 +150,26 @@ function actualizarControles() {
   $('#sig').disabled = actual >= total - 1;
 }
 
+/* Navegación arreglada para móvil (mantiene animación) */
 $('#ant').onclick = () => {
-  if (flip) {
-    try { flip.flipPrev(); } catch(e) {}
+  if (!flip) return;
+  const pag = actual;
+  if (pag > 0) {
+    // Calculamos la página exacta a la que debemos volver
+    let destino = modoDoble ? (pag % 2 === 0 ? pag - 1 : pag - 2) : pag - 1;
+    destino = Math.max(0, destino);
+    try { flip.turnToPage(destino); } catch(e) {}
   }
 };
 
 $('#sig').onclick = () => {
-  if (flip) {
-    try { flip.flipNext(); } catch(e) {}
+  if (!flip) return;
+  const pag = actual;
+  if (pag < total - 1) {
+    // Calculamos la página exacta a la que debemos avanzar
+    let destino = modoDoble ? (pag === 0 ? 1 : pag + 2) : pag + 1;
+    destino = Math.min(total - 1, destino);
+    try { flip.turnToPage(destino); } catch(e) {}
   }
 };
 
@@ -184,7 +195,7 @@ function crearFlip(indice = 0) {
     size: 'fixed',
     usePortrait: !modoDoble,
     mobileScrollSupport: false,
-    disableFlipByClick: true, // Mantenemos esto en true para controlar el clic manualmente
+    disableFlipByClick: true, 
     showCover: true,
     maxShadowOpacity: 0.5,
     flippingTime: 800,
@@ -266,11 +277,11 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   switch (e.key) {
     case 'ArrowRight': case 'PageDown': case ' ':
-      if (flip && actual < total - 1) flip.flipNext(); 
+      if (flip && actual < total - 1) $('#sig').click(); 
       e.preventDefault(); 
       break;
     case 'ArrowLeft': case 'PageUp':
-      if (flip && actual > 0) flip.flipPrev(); 
+      if (flip && actual > 0) $('#ant').click(); 
       e.preventDefault(); 
       break;
     case '+': case '=': setZoom(zoom * 1.25); e.preventDefault(); break;
@@ -288,21 +299,15 @@ escena.addEventListener('wheel', e => {
 
 /* ---------- Cambiar de página haciendo clic en los bordes ---------- */
 escena.addEventListener('click', e => {
-  // No hacer nada si no hay libro, o si el zoom está activo (para permitir arrastrar)
   if (!flip || zoom > 1.001) return;
-  
-  // Ignorar clics en botones (por si acaso)
   if (e.target.closest('button') || e.target.closest('a')) return;
 
   const anchoPantalla = escena.clientWidth;
   const x = e.clientX;
 
-  // Si el clic es en el 20% izquierdo
   if (x < anchoPantalla * 0.2) {
     if (actual > 0) $('#ant').click();
-  } 
-  // Si el clic es en el 20% derecho
-  else if (x > anchoPantalla * 0.8) {
+  } else if (x > anchoPantalla * 0.8) {
     if (actual < total - 1) $('#sig').click();
   }
 });
