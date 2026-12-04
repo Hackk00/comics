@@ -1,61 +1,68 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1c2468">
-  <title>Visor de cómics</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
-<!-- Enlace al CSS separado -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2468">
+<title>Comic Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="public/css/visor.css">
 </head>
 <body>
 
-  <header class="barra">
-    <a class="volver" href="index.html" aria-label="Volver a la lista">
-      <span aria-hidden="true">←</span><span class="txt"> Volver</span>
-    </a>
-    <h1 id="titulo">Abriendo…</h1>
-    <div class="ctrl">
-      <button id="ant" type="button" disabled aria-label="Página anterior">
-        <span aria-hidden="true">◀</span><span class="txt"> Anterior</span>
-      </button>
-      <span id="pag" aria-live="polite">—</span>
-      <button id="sig" type="button" disabled aria-label="Página siguiente">
-        <span class="txt">Siguiente </span><span aria-hidden="true">▶</span>
-      </button>
-      <div class="zoom">
-        <button id="menos" type="button" aria-label="Alejar">−</button>
-        <span id="nivel" aria-live="polite">100 %</span>
-        <button id="mas" type="button" aria-label="Acercar">+</button>
-        <button id="ajustar" type="button" aria-label="Ajustar al tamaño">
-          <span aria-hidden="true">⤢</span><span class="txt"> Ajustar</span>
-        </button>
-      </div>
-      <button id="pantalla" type="button" aria-label="Pantalla completa" aria-pressed="false">
-        <span aria-hidden="true">⛶</span><span class="txt"> Pantalla completa</span>
+<header class="barra">
+  <a class="volver" href="index.html" aria-label="Back to list">
+    <span aria-hidden="true">←</span><span class="txt" data-i18n="btn_back"> Back</span>
+  </a>
+  <h1 id="titulo">Opening…</h1>
+  <div class="ctrl">
+    <button id="ant" type="button" disabled aria-label="Previous page" data-i18n-aria="btn_prev">
+      <span aria-hidden="true">◀</span><span class="txt" data-i18n="btn_prev"> Previous</span>
+    </button>
+    <span id="pag" aria-live="polite">—</span>
+    <button id="sig" type="button" disabled aria-label="Next page" data-i18n-aria="btn_next">
+      <span class="txt" data-i18n="btn_next">Next </span><span aria-hidden="true">▶</span>
+    </button>
+    <div class="zoom">
+      <button id="menos" type="button" aria-label="Zoom out">−</button>
+      <span id="nivel" aria-live="polite">100 %</span>
+      <button id="mas" type="button" aria-label="Zoom in">+</button>
+      <button id="ajustar" type="button" aria-label="Fit to size" data-i18n-aria="btn_fit">
+        <span aria-hidden="true">⤢</span><span class="txt" data-i18n="btn_fit"> Fit</span>
       </button>
     </div>
-  </header>
+    
+    <!-- Botón de Modo de Vista (1 o 2 páginas) -->
+    <button id="modo-vista" type="button" aria-label="View mode">
+      <span aria-hidden="true" id="icono-modo">📖</span><span class="txt" id="txt-modo"> 2 Pages</span>
+    </button>
 
-  <main id="escena">
-    <div id="espaciador">
-      <div id="libro"></div>
-    </div>
-  </main>
-
-  <div id="aviso" role="status">
-    <span id="msg">Leyendo el archivo…</span>
-    <progress id="prog" value="0" max="1"></progress>
+    <button id="pantalla" type="button" aria-label="Fullscreen" aria-pressed="false" data-i18n-aria="btn_fullscreen">
+      <span aria-hidden="true">⛶</span><span class="txt" data-i18n="btn_fullscreen"> Fullscreen</span>
+    </button>
+    
+    <select id="idioma" class="idioma-select" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="es">ES</option>
+    </select>
   </div>
+</header>
 
-<!-- Librerías externas -->
+<main id="escena">
+  <div id="espaciador">
+    <div id="libro"></div>
+  </div>
+</main>
+
+<div id="aviso" role="status">
+  <span id="msg" data-i18n="status_reading">Reading file…</span>
+  <progress id="prog" value="0" max="1"></progress>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
-
-<!-- Enlace al JS separado -->
 <script src="public/js/visor.js"></script>
 </body>
 </html>
