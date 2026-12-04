@@ -45,7 +45,7 @@ h1{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#pag{min-width:6.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#pag{min-width:6.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 button{
   font:700 1rem 'Comic Neue','Comic Sans MS',cursive;cursor:pointer;
   color:#fff;background:var(--rojo);
@@ -57,6 +57,7 @@ button{
 button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--tinta)}
 button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
 button:disabled{opacity:.45;cursor:default}
+button[aria-pressed="true"]{background:var(--tinta);color:var(--amarillo)}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .zoom{
   display:flex;align-items:center;gap:4px;
@@ -110,7 +111,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   }
   h1{font-size:1.1rem;flex-basis:auto}
   .volver .txt{display:none}
-  .ctrl{flex:1 1 100%;justify-content:space-between}
+  .ctrl{flex:1 1 100%;justify-content:space-between;gap:6px}
   button{min-height:44px;min-width:44px;padding:6px 10px;font-size:.95rem}
   button .txt{display:none}
   .zoom{border-left:none;padding-left:0;gap:2px}
@@ -148,6 +149,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
         <span aria-hidden="true">⤢</span><span class="txt"> Ajustar</span>
       </button>
     </div>
+    <button id="pantalla" type="button" aria-label="Pantalla completa" aria-pressed="false">
+      <span aria-hidden="true">⛶</span><span class="txt"> Pantalla completa</span>
+    </button>
   </div>
 </header>
 
@@ -179,6 +183,12 @@ let total = 0;
 let actual = 0;
 let zoom = 1;
 let baseW = 0, baseH = 0;
+let libroW = 0, libroH = 0;      // tamaño real del libro abierto
+let modoDoble = false;           // true = 2 páginas, false = 1 página
+let imagenes = [];               // se guardan para poder recrear el flip
+
+/* Móvil (o pantalla estrecha) -> una sola página a la vez */
+const mqUnaPagina = matchMedia('(max-width: 700px)');
 
 /* ---------- Avisos ---------- */
 function mostrarAviso(texto) {
@@ -255,20 +265,20 @@ async function renderPage(n) {
 
 /* ---------- Zoom + pan ---------- */
 function aplicarZoom() {
-  if (!libro.offsetWidth) {
+  if (!libroW || !libroH) {
     $('#nivel').textContent = Math.round(zoom * 100) + ' %';
     return;
   }
   const availW = Math.max(60, escena.clientWidth - 16);
   const availH = Math.max(60, escena.clientHeight - 16);
-  const fit = Math.min(availW / baseW, availH / baseH);
+  const fit = Math.min(availW / libroW, availH / libroH);
   const scale = fit * zoom;
 
   libro.style.transform = 'scale(' + scale + ')';
   libro.style.pointerEvents = zoom > 1.001 ? 'none' : '';
 
-  espaciador.style.width  = Math.round(baseW * scale) + 'px';
-  espaciador.style.height = Math.round(baseH * scale) + 'px';
+  espaciador.style.width  = Math.round(libroW * scale) + 'px';
+  espaciador.style.height = Math.round(libroH * scale) + 'px';
 
   $('#nivel').textContent = Math.round(zoom * 100) + ' %';
 }
@@ -288,7 +298,20 @@ function resetZoom() {
 
 /* ---------- Navegación ---------- */
 function actualizarControles() {
-  $('#pag').textContent = total ? 'Pág. ' + (actual + 1) + ' / ' + total : '';
+  if (!total) { $('#pag').textContent = ''; return; }
+
+  if (modoDoble) {
+    if (actual <= 0) {
+      $('#pag').textContent = 'Pág. 1 / ' + total;            // portada sola
+    } else {
+      const izq = actual + 1;
+      const der = actual + 2;
+      $('#pag').textContent = 'Pág. ' + izq + (der <= total ? '–' + der : '') + ' / ' + total;
+    }
+  } else {
+    $('#pag').textContent = 'Pág. ' + (actual + 1) + ' / ' + total;
+  }
+
   $('#ant').disabled = actual <= 0;
   $('#sig').disabled = actual >= total - 1;
 }
@@ -299,6 +322,100 @@ $('#mas').onclick = () => setZoom(zoom * 1.25);
 $('#menos').onclick = () => setZoom(zoom / 1.25);
 $('#ajustar').onclick = resetZoom;
 
+/* ---------- Crear / recrear el libro (1 o 2 páginas) ---------- */
+function crearFlip(indice = 0) {
+  if (flip) {
+    try { flip.destroy(); } catch (e) { /* ignorar */ }
+    flip = null;
+  }
+  libro.replaceChildren();
+
+  modoDoble = !mqUnaPagina.matches;   // móvil => una página a la vez
+  libroW = modoDoble ? baseW * 2 : baseW;
+  libroH = baseH;
+  zoom = 1;
+
+  flip = new St.PageFlip(libro, {
+    width: baseW,
+    height: baseH,
+    size: 'fixed',
+    usePortrait: !modoDoble,          // responsive: 1 página en móvil
+    mobileScrollSupport: false,       // swipe habilitado
+    disableFlipByClick: true,         // evita cambios accidentales al tocar
+    showCover: true,                  // la portada se muestra sola
+    maxShadowOpacity: 0.5,
+    flippingTime: 800,
+    swipeDistance: 30
+  });
+
+  flip.loadFromImages(imagenes);
+  flip.on('flip', e => {
+    actual = e.data;
+    actualizarControles();
+  });
+
+  const objetivo = Math.min(Math.max(0, indice), Math.max(0, total - 1));
+  if (objetivo > 0) {
+    try { flip.turnToPage(objetivo); } catch (e) { /* ignorar */ }
+  }
+  actual = objetivo;
+  actualizarControles();
+
+  escena.scrollTo(0, 0);
+  requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
+}
+
+/* Al cruzar el punto de ruptura (móvil <-> escritorio) se reconstruye */
+function alCambiarModo() {
+  if (!flip || !imagenes.length) return;
+  let pag = 0;
+  try { pag = flip.getCurrentPageIndex(); } catch (e) { pag = actual; }
+  crearFlip(pag);
+}
+if (mqUnaPagina.addEventListener) mqUnaPagina.addEventListener('change', alCambiarModo);
+else if (mqUnaPagina.addListener) mqUnaPagina.addListener(alCambiarModo);
+
+/* ---------- Pantalla completa ---------- */
+const btnPantalla = $('#pantalla');
+
+function estaEnPantallaCompleta() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function soportaPantallaCompleta() {
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+async function alternarPantallaCompleta() {
+  try {
+    if (!estaEnPantallaCompleta()) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  } catch (e) { /* no soportado o cancelado */ }
+}
+function sincronizarBotonPantalla() {
+  const activo = estaEnPantallaCompleta();
+  btnPantalla.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  btnPantalla.setAttribute('aria-label', activo ? 'Salir de pantalla completa' : 'Pantalla completa');
+  const txt = btnPantalla.querySelector('.txt');
+  if (txt) txt.textContent = activo ? ' Salir' : ' Pantalla completa';
+
+  escena.scrollTo(0, 0);
+  requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
+}
+if (!soportaPantallaCompleta()) {
+  btnPantalla.hidden = true;
+} else {
+  btnPantalla.addEventListener('click', alternarPantallaCompleta);
+  document.addEventListener('fullscreenchange', sincronizarBotonPantalla);
+  document.addEventListener('webkitfullscreenchange', sincronizarBotonPantalla);
+}
+
+/* ---------- Teclado ---------- */
 addEventListener('keydown', e => {
   if (e.altKey || e.metaKey) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -310,6 +427,7 @@ addEventListener('keydown', e => {
     case '+': case '=': setZoom(zoom * 1.25); e.preventDefault(); break;
     case '-': case '_': setZoom(zoom / 1.25); e.preventDefault(); break;
     case '0': resetZoom(); e.preventDefault(); break;
+    case 'f': case 'F': alternarPantallaCompleta(); e.preventDefault(); break;
   }
 });
 
@@ -407,7 +525,7 @@ addEventListener('orientationchange', () => {
     const prog = $('#prog');
     prog.max = total;
     prog.value = 0;
-    const imagenes = [];
+    imagenes = [];
     for (let n = 1; n <= total; n++) {
       mostrarAviso('Preparando página ' + n + ' de ' + total + '…');
       prog.value = n;
@@ -416,27 +534,7 @@ addEventListener('orientationchange', () => {
     }
     ocultarAviso();
 
-    flip = new St.PageFlip(libro, {
-      width: baseW,
-      height: baseH,
-      size: 'fixed',
-      usePortrait: true,             // 1 página siempre: lectura cómoda en móvil
-      mobileScrollSupport: false,    // swipe habilitado
-      disableFlipByClick: true,      // evita cambios accidentales al tocar
-      showCover: true,
-      maxShadowOpacity: 0.5,
-      flippingTime: 800,
-      swipeDistance: 30
-    });
-
-    flip.loadFromImages(imagenes);
-    flip.on('flip', e => {
-      actual = e.data;
-      actualizarControles();
-    });
-
-    actualizarControles();
-    requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
+    crearFlip(0);
   } catch (e) {
     console.error(e);
     fallo('No se pudo abrir el PDF: ' + ((e && e.message) || e));
