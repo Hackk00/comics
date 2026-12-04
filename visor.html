@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2468">
 <title>Visor de cómics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,75 +13,140 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
-  display:grid;grid-template-rows:auto 1fr;overflow:hidden;color:#fff;background:#000;
-  font-family:'Comic Neue','Comic Sans MS',cursive,sans-serif;font-size:1.05rem;
+  display:grid;
+  grid-template-rows:auto 1fr;
+  overflow:hidden;
+  color:#fff;
+  background:#000;
+  font-family:'Comic Neue','Comic Sans MS',cursive,sans-serif;
+  font-size:1rem;
+  height:100vh;
+  height:100dvh;
 }
+
+/* ---------- Barra superior ---------- */
 .barra{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 18px;
-  background:var(--amarillo);color:var(--tinta);border-bottom:4px solid #0d1245;z-index:2;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+  padding:8px 14px;
+  padding-top:calc(8px + env(safe-area-inset-top, 0px));
+  background:var(--amarillo);color:var(--tinta);
+  border-bottom:4px solid #0d1245;
+  z-index:2;
 }
-.volver{color:var(--tinta);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.volver{
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--tinta);font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;
+  padding:4px;border-radius:0;
+}
 h1{
-  flex:1 1 200px;min-width:0;margin:0;font:400 1.7rem Bangers,Impact,sans-serif;letter-spacing:.05em;
+  flex:1 1 160px;min-width:0;margin:0;
+  font:400 1.5rem Bangers, Impact, sans-serif;letter-spacing:.05em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#pag{min-width:7.5em;text-align:center;font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#pag{min-width:6.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 button{
-  font:700 1.05rem 'Comic Neue','Comic Sans MS',cursive;cursor:pointer;color:#fff;background:var(--rojo);
-  border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);padding:6px 16px;
-  transition:transform .12s,box-shadow .12s;
+  font:700 1rem 'Comic Neue','Comic Sans MS',cursive;cursor:pointer;
+  color:#fff;background:var(--rojo);
+  border:3px solid var(--tinta);
+  box-shadow:3px 3px 0 var(--tinta);
+  padding:6px 14px;min-height:36px;
+  transition:transform .12s, box-shadow .12s;
 }
-button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--tinta)}
-button:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--tinta)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
 button:disabled{opacity:.45;cursor:default}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.zoom{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:3px solid rgba(28,36,104,.25)}
-.zoom button{padding:6px 12px;min-width:2.6em}
-#nivel{min-width:4.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-
-/* ---- Zona de lectura: negro puro ---- */
-#escena{
-  position:relative;overflow:auto;background:#000;padding:12px;
-  display:flex;align-items:flex-start;overscroll-behavior:contain;
+.zoom{
+  display:flex;align-items:center;gap:4px;
+  padding-left:10px;border-left:3px solid rgba(28,36,104,.25);
 }
-#escena::-webkit-scrollbar{width:12px;height:12px}
+.zoom button{min-width:2.4em;padding:6px 10px}
+#nivel{min-width:4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- Zona de lectura: negro puro ---------- */
+#escena{
+  display:flex;
+  overflow:auto;
+  background:#000;
+  padding:8px;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-x pan-y;    /* permitimos scroll nativo, bloqueamos pinch-zoom del navegador */
+}
+#escena::-webkit-scrollbar{width:10px;height:10px}
 #escena::-webkit-scrollbar-track{background:#111}
-#escena::-webkit-scrollbar-thumb{background:#444;border-radius:6px}
+#escena::-webkit-scrollbar-thumb{background:#444;border-radius:5px}
+
 #espaciador{
-  margin:0 auto;flex-shrink:0;position:relative;
-  /* width/height los pone el JS según el zoom */
+  margin:auto;   /* centra si cabe, alinea arriba-izq si desborda */
+  flex-shrink:0;
 }
 #libro{
   transform-origin:top left;
-  /* width/height los pone el JS: tamaño natural del libro */
+  will-change:transform;
 }
 
+/* ---------- Aviso de carga ---------- */
 #aviso{
-  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:16px;padding:24px;text-align:center;background:rgba(0,0,0,.85);
-  font-size:1.2rem;font-weight:700;z-index:3;
+  position:fixed;inset:0;z-index:3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:24px;text-align:center;
+  background:rgba(0,0,0,.9);
+  font-size:1.15rem;font-weight:700;
 }
 #aviso[hidden]{display:none}
-#aviso p{margin:0;max-width:36em}
+#aviso p{margin:0;max-width:36em;line-height:1.5}
 #aviso a{color:var(--amarillo)}
 #aviso progress{width:min(360px,80vw);height:16px;accent-color:var(--amarillo)}
-@media (prefers-reduced-motion:reduce){button{transition:none}}
+
+/* ---------- Móvil ---------- */
+@media (max-width:640px){
+  body{font-size:.95rem}
+  .barra{
+    padding:6px 10px;gap:6px 8px;
+    padding-top:calc(6px + env(safe-area-inset-top,0px));
+  }
+  h1{font-size:1.1rem;flex-basis:auto}
+  .volver .txt{display:none}
+  .ctrl{flex:1 1 100%;justify-content:space-between}
+  button{min-height:44px;min-width:44px;padding:6px 10px;font-size:.95rem}
+  button .txt{display:none}
+  .zoom{border-left:none;padding-left:0;gap:2px}
+  #pag{min-width:5.5em;font-size:.9rem}
+  #nivel{min-width:3.4em;font-size:.85rem}
+  #escena{padding:4px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  button{transition:none}
+  #libro{will-change:auto}
+}
 </style>
 </head>
 <body>
+
 <header class="barra">
-  <a class="volver" href="index.html">Volver a la lista</a>
+  <a class="volver" href="index.html" aria-label="Volver a la lista">
+    <span aria-hidden="true">←</span><span class="txt"> Volver</span>
+  </a>
   <h1 id="titulo">Abriendo…</h1>
   <div class="ctrl">
-    <button id="ant" type="button" disabled>Anterior</button>
-    <span id="pag" aria-live="polite"></span>
-    <button id="sig" type="button" disabled>Siguiente</button>
-    <div class="zoom" title="También con Ctrl + rueda o las teclas + y −">
+    <button id="ant" type="button" disabled aria-label="Página anterior">
+      <span aria-hidden="true">◀</span><span class="txt"> Anterior</span>
+    </button>
+    <span id="pag" aria-live="polite">—</span>
+    <button id="sig" type="button" disabled aria-label="Página siguiente">
+      <span class="txt">Siguiente </span><span aria-hidden="true">▶</span>
+    </button>
+    <div class="zoom">
       <button id="menos" type="button" aria-label="Alejar">−</button>
       <span id="nivel" aria-live="polite">100 %</span>
       <button id="mas" type="button" aria-label="Acercar">+</button>
-      <button id="ajustar" type="button">Ajustar</button>
+      <button id="ajustar" type="button" aria-label="Ajustar al tamaño">
+        <span aria-hidden="true">⤢</span><span class="txt"> Ajustar</span>
+      </button>
     </div>
   </div>
 </header>
@@ -90,6 +156,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div id="libro"></div>
   </div>
 </main>
+
 <div id="aviso" role="status">
   <span id="msg">Leyendo el archivo…</span>
   <progress id="prog" value="0" max="1"></progress>
@@ -111,28 +178,29 @@ let flip = null;
 let total = 0;
 let actual = 0;
 let zoom = 1;
-let targetW = 1, targetH = 1;   // tamaño natural del libro (px)
+let baseW = 0, baseH = 0;
 
+/* ---------- Avisos ---------- */
 function mostrarAviso(texto) {
-  const msg = $('#msg');
-  if (msg) msg.textContent = texto;
+  const m = $('#msg');
+  if (m) m.textContent = texto;
   $('#aviso').hidden = false;
 }
 function ocultarAviso() { $('#aviso').hidden = true; }
-
 function fallo(texto) {
-  const aviso = $('#aviso');
-  aviso.hidden = false;
-  aviso.replaceChildren();
+  const av = $('#aviso');
+  av.hidden = false;
+  av.replaceChildren();
   const p = document.createElement('p');
   p.textContent = texto;
   const a = document.createElement('a');
   a.href = 'index.html';
   a.textContent = 'Volver a la lista';
-  aviso.append(p, a);
+  av.append(p, a);
   $('#titulo').textContent = 'No se pudo abrir';
 }
 
+/* ---------- IndexedDB ---------- */
 function leerRegistro(id) {
   return new Promise((ok, err) => {
     const r = indexedDB.open('visorComic', 1);
@@ -146,7 +214,7 @@ function leerRegistro(id) {
   });
 }
 
-/* --- 1) Medir todas las páginas (rápido, sin renderizar) --- */
+/* ---------- Medir páginas ---------- */
 async function medirPaginas() {
   const dims = [];
   for (let n = 1; n <= total; n++) {
@@ -159,19 +227,19 @@ async function medirPaginas() {
   return dims;
 }
 
-/* --- 2) Renderizar página centrada en el lienzo uniforme --- */
+/* ---------- Render de una página centrada en un lienzo uniforme ---------- */
 async function renderPage(n) {
   const page = await pdf.getPage(n);
-  const base = page.getViewport({ scale: 1 });
-  const scale = Math.min(targetW / base.width, targetH / base.height);
+  const b = page.getViewport({ scale: 1 });
+  const scale = Math.min(baseW / b.width, baseH / b.height);
   const vp = page.getViewport({ scale });
 
   const out = document.createElement('canvas');
-  out.width = targetW;
-  out.height = targetH;
+  out.width = baseW;
+  out.height = baseH;
   const ctx = out.getContext('2d');
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, targetW, targetH);
+  ctx.fillRect(0, 0, baseW, baseH);
 
   const tmp = document.createElement('canvas');
   tmp.width = Math.max(1, Math.floor(vp.width));
@@ -179,30 +247,34 @@ async function renderPage(n) {
   await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
   page.cleanup();
 
-  ctx.drawImage(tmp, Math.floor((targetW - tmp.width) / 2), Math.floor((targetH - tmp.height) / 2));
+  ctx.drawImage(tmp, Math.floor((baseW - tmp.width) / 2), Math.floor((baseH - tmp.height) / 2));
 
   const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.9));
   return URL.createObjectURL(blob);
 }
 
-/* --- 3) Zoom por CSS transform (page-flip no se entera) --- */
+/* ---------- Zoom + pan ---------- */
 function aplicarZoom() {
-  if (!targetW || !targetH) return;
-  const sceneW = Math.max(100, escena.clientWidth - 24);
-  const sceneH = Math.max(100, escena.clientHeight - 24);
-  const fit = Math.min(sceneW / targetW, sceneH / targetH);
-  const s = fit * zoom;
-  const w = Math.round(targetW * s);
-  const h = Math.round(targetH * s);
+  if (!libro.offsetWidth) {
+    $('#nivel').textContent = Math.round(zoom * 100) + ' %';
+    return;
+  }
+  const availW = Math.max(60, escena.clientWidth - 16);
+  const availH = Math.max(60, escena.clientHeight - 16);
+  const fit = Math.min(availW / baseW, availH / baseH);
+  const scale = fit * zoom;
 
-  espaciador.style.width = w + 'px';
-  espaciador.style.height = h + 'px';
-  libro.style.transform = 'scale(' + s + ')';
+  libro.style.transform = 'scale(' + scale + ')';
+  libro.style.pointerEvents = zoom > 1.001 ? 'none' : '';
+
+  espaciador.style.width  = Math.round(baseW * scale) + 'px';
+  espaciador.style.height = Math.round(baseH * scale) + 'px';
+
   $('#nivel').textContent = Math.round(zoom * 100) + ' %';
 }
 
-function cambiarZoom(factor) {
-  const nuevo = Math.min(4, Math.max(1, zoom * factor));
+function setZoom(n) {
+  const nuevo = Math.min(4, Math.max(1, n));
   if (Math.abs(nuevo - zoom) < 0.001) return;
   zoom = nuevo;
   aplicarZoom();
@@ -214,44 +286,93 @@ function resetZoom() {
   escena.scrollTo(0, 0);
 }
 
+/* ---------- Navegación ---------- */
 function actualizarControles() {
-  $('#pag').textContent = total ? 'Pág. ' + (actual + 1) + ' de ' + total : '';
+  $('#pag').textContent = total ? 'Pág. ' + (actual + 1) + ' / ' + total : '';
   $('#ant').disabled = actual <= 0;
   $('#sig').disabled = actual >= total - 1;
 }
 
 $('#ant').onclick = () => flip && flip.flipPrev();
 $('#sig').onclick = () => flip && flip.flipNext();
-$('#mas').onclick = () => cambiarZoom(1.25);
-$('#menos').onclick = () => cambiarZoom(1 / 1.25);
+$('#mas').onclick = () => setZoom(zoom * 1.25);
+$('#menos').onclick = () => setZoom(zoom / 1.25);
 $('#ajustar').onclick = resetZoom;
 
 addEventListener('keydown', e => {
   if (e.altKey || e.metaKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   switch (e.key) {
     case 'ArrowRight': case 'PageDown': case ' ':
       if (flip) flip.flipNext(); e.preventDefault(); break;
     case 'ArrowLeft': case 'PageUp':
       if (flip) flip.flipPrev(); e.preventDefault(); break;
-    case '+': case '=': cambiarZoom(1.25); e.preventDefault(); break;
-    case '-': case '_': cambiarZoom(1 / 1.25); e.preventDefault(); break;
+    case '+': case '=': setZoom(zoom * 1.25); e.preventDefault(); break;
+    case '-': case '_': setZoom(zoom / 1.25); e.preventDefault(); break;
     case '0': resetZoom(); e.preventDefault(); break;
   }
 });
 
+/* Ctrl + rueda en escritorio */
 escena.addEventListener('wheel', e => {
   if (!e.ctrlKey) return;
   e.preventDefault();
-  cambiarZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
 }, { passive: false });
 
-let pendiente = 0;
+/* ---------- Pinch-to-zoom en táctil ---------- */
+let pinch = null;
+escena.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    const [a, b] = e.touches;
+    pinch = {
+      d0: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      z0: zoom
+    };
+    e.preventDefault();
+  }
+}, { passive: false, capture: true });
+
+escena.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches;
+  const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  setZoom(pinch.z0 * (d / pinch.d0));
+}, { passive: false, capture: true });
+
+const finPinch = e => { if (e.touches.length < 2) pinch = null; };
+escena.addEventListener('touchend', finPinch);
+escena.addEventListener('touchcancel', finPinch);
+
+/* ---------- Arrastrar con ratón cuando hay zoom ---------- */
+let arrastre = null;
+escena.addEventListener('pointerdown', e => {
+  if (zoom <= 1.001 || e.pointerType !== 'mouse' || e.button !== 0) return;
+  arrastre = { x: e.clientX, y: e.clientY, l: escena.scrollLeft, t: escena.scrollTop };
+  escena.setPointerCapture(e.pointerId);
+  escena.style.cursor = 'grabbing';
+});
+escena.addEventListener('pointermove', e => {
+  if (!arrastre) return;
+  escena.scrollLeft = arrastre.l - (e.clientX - arrastre.x);
+  escena.scrollTop = arrastre.t - (e.clientY - arrastre.y);
+});
+const finArrastre = () => { arrastre = null; escena.style.cursor = ''; };
+escena.addEventListener('pointerup', finArrastre);
+escena.addEventListener('pointercancel', finArrastre);
+
+/* ---------- Reajustar al cambiar tamaño/orientación ---------- */
+let resizeTimer = 0;
 addEventListener('resize', () => {
-  cancelAnimationFrame(pendiente);
-  pendiente = requestAnimationFrame(aplicarZoom);
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => requestAnimationFrame(aplicarZoom), 150);
+});
+addEventListener('orientationchange', () => {
+  setTimeout(() => requestAnimationFrame(aplicarZoom), 300);
 });
 
-/* --- 4) Arranque --- */
+/* ---------- Arranque ---------- */
 (async () => {
   try {
     const param = new URLSearchParams(location.search).get('id');
@@ -272,22 +393,17 @@ addEventListener('resize', () => {
     mostrarAviso('Analizando ' + total + ' páginas…');
     const dims = await medirPaginas();
 
-    // Elegir la orientación dominante y calcular el lienzo uniforme
+    /* Orientación mayoritaria -> lienzo uniforme (vertical u horizontal) */
     const landscape = dims.filter(d => d.w > d.h);
     const portrait  = dims.filter(d => d.w <= d.h);
     const mayoria   = landscape.length > portrait.length ? landscape : portrait;
 
     const mw = Math.max(...mayoria.map(d => d.w));
     const mh = Math.max(...mayoria.map(d => d.h));
-    const scale = Math.min(2.5, 2200 / Math.max(mw, mh));
-    targetW = Math.max(1, Math.floor(mw * scale));
-    targetH = Math.max(1, Math.floor(mh * scale));
+    const factor = Math.min(2.5, 2200 / Math.max(mw, mh));
+    baseW = Math.max(1, Math.floor(mw * factor));
+    baseH = Math.max(1, Math.floor(mh * factor));
 
-    libro.style.width  = targetW + 'px';
-    libro.style.height = targetH + 'px';
-    libro.style.transformOrigin = 'top left';
-
-    // Renderizar cada página centrada en el lienzo
     const prog = $('#prog');
     prog.max = total;
     prog.value = 0;
@@ -300,31 +416,27 @@ addEventListener('resize', () => {
     }
     ocultarAviso();
 
-    // Inicializar page-flip con tamaño fijo (el zoom va por CSS encima)
     flip = new St.PageFlip(libro, {
-      width: targetW,
-      height: targetH,
+      width: baseW,
+      height: baseH,
       size: 'fixed',
-      minWidth: 100,
-      minHeight: 100,
-      maxWidth: targetW * 4,
-      maxHeight: targetH * 4,
-      maxShadowOpacity: 0.5,
+      usePortrait: true,             // 1 página siempre: lectura cómoda en móvil
+      mobileScrollSupport: false,    // swipe habilitado
+      disableFlipByClick: true,      // evita cambios accidentales al tocar
       showCover: true,
-      mobileScrollSupport: false,
-      usePortrait: true,
-      drawShadow: true
+      maxShadowOpacity: 0.5,
+      flippingTime: 800,
+      swipeDistance: 30
     });
 
     flip.loadFromImages(imagenes);
-
     flip.on('flip', e => {
       actual = e.data;
       actualizarControles();
     });
 
     actualizarControles();
-    aplicarZoom();
+    requestAnimationFrame(() => requestAnimationFrame(aplicarZoom));
   } catch (e) {
     console.error(e);
     fallo('No se pudo abrir el PDF: ' + ((e && e.message) || e));
