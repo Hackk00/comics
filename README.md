@@ -1,47 +1,48 @@
-# 📚 Lector de Cómics Local (PDF)
+# 📚 Local Comic Book Reader (PDF)
 
-Una aplicación web 100% frontend diseñada para leer cómics en formato PDF directamente en el navegador. No requiere servidores, bases de datos externas ni subir archivos a la nube. Todo el procesamiento y almacenamiento ocurre localmente en el dispositivo del usuario, garantizando la privacidad total.
+A **100% frontend web application** designed to read comic books in PDF format directly in your browser. It does not require servers, external databases, or cloud uploads. All processing and storage take place locally on the user's device, ensuring complete privacy.
 
-## ✨ Características principales
+## ✨ Main Features
 
-### 📂 Biblioteca (`index.html`)
-- **Carga local:** Selecciona una carpeta entera de tu dispositivo y la app buscará automáticamente todos los archivos `.pdf`.
-- **Almacenamiento persistente:** Utiliza `IndexedDB` para guardar los PDFs en el navegador. Puedes recargar la página o cerrar el navegador y tus cómics seguirán ahí (hasta que uses el botón "Quitar lista" o borres los datos del navegador).
-- **Buscador inteligente:** Filtra por nombre o ruta. Ignora acentos y mayúsculas (ej. buscar "corazon" encontrará "Corazón.pdf").
-- **Diseño temático:** Interfaz con estética de cómic (fuentes, bordes duros y sombras).
+### 📂 Library (`index.html`)
+- **Local Import:** Select an entire folder from your device, and the app will automatically search for all `.pdf` files.
+- **Persistent Storage:** Uses `IndexedDB` to store PDFs in the browser. You can reload the page or close the browser, and your comics will still be there (until you use the "Clear Library" button or delete your browser data).
+- **Smart Search:** Filters comics by name or file path. Ignores accents and capitalization (e.g., searching for "corazon" will also find "Corazón.pdf").
+- **Themed Design:** Comic book-inspired interface with custom fonts, bold borders, and hard shadows.
 
-### 📖 Visor (`visor.html`)
-- **Efecto de página real:** Utiliza la librería `page-flip` para simular el paso de hojas en 3D.
-- **Vista adaptativa (Responsive):** 
-  - En escritorio/tablet: Muestra dos páginas a la vez.
-  - En móviles: Muestra una sola página para facilitar la lectura.
-  - La portada siempre se muestra de forma individual y centrada.
-- **Pantalla completa inmersiva:** Oculta la barra de navegación del navegador y transforma la barra de herramientas en una isla flotante semi-transparente (con efecto *blur*) en la parte inferior, conservando la estética original.
-- **Controles de lectura:**
-  - Zoom (hasta 400%) con botones, teclado o pellizco en pantalla táctil.
-  - Paneo (arrastrar con el ratón o el dedo) cuando hay zoom activo.
-  - Atajos de teclado (Flechas, Espacio, `+`, `-`, `0` para resetear, `F` para pantalla completa).
-- **Carga optimizada:** Procesa las páginas del PDF en lotes paralelos y a una resolución equilibrada (1600px) para que el cómic se abra en segundos.
+### 📖 Viewer (`visor.html`)
+- **Realistic Page-Turning Effect:** Uses the `page-flip` library to simulate 3D page turning.
+- **Responsive Layout:**
+  - Desktop/Tablet: Displays two pages at a time.
+  - Mobile: Displays a single page for a more comfortable reading experience.
+  - The cover is always displayed individually and centered.
+- **Immersive Fullscreen Mode:** Hides the browser navigation bar and transforms the toolbar into a semi-transparent floating island at the bottom of the screen, featuring a *blur* effect while preserving the original aesthetic.
+- **Reading Controls:**
+  - Zoom (up to 400%) using buttons, keyboard shortcuts, or touchscreen pinch gestures.
+  - Panning (dragging with the mouse or finger) when zoom is active.
+  - Keyboard shortcuts (Arrow Keys, Space, `+`, `-`, `0` to reset, `F` for fullscreen).
+- **Optimized Loading:** Processes PDF pages in parallel batches at a balanced resolution (1600px), allowing comics to load within seconds.
 
-## 🛠️ Tecnologías utilizadas
+## 🛠️ Technologies Used
 
-- **HTML5, CSS3 y JavaScript (Vanilla):** Sin frameworks pesados, lo que hace que la app sea extremadamente ligera.
-- **PDF.js (v3.11.174):** Motor de Mozilla para leer y renderizar los PDFs.
-- **PageFlip (v2.0.7):** Librería para el efecto de volteo de páginas.
-- **IndexedDB:** API nativa del navegador para almacenar archivos binarios grandes.
-- **Google Fonts:** Tipografías "Bangers" y "Comic Neue".
+- **HTML5, CSS3, and JavaScript (Vanilla):** No heavy frameworks, keeping the application extremely lightweight.
+- **PDF.js (v3.11.174):** Mozilla's PDF rendering engine.
+- **PageFlip (v2.0.7):** Library for realistic page-flipping effects.
+- **IndexedDB:** Native browser API for storing large binary files.
+- **Google Fonts:** "Bangers" and "Comic Neue" typefaces.
 
-## 📁 Estructura del proyecto
+## 📁 Project Structure
 
 ```text
 comics/
 ├── public/
 │   ├── css/
-│   │   ├── biblioteca.css    # Estilos de la lista de cómics
-│   │   └── visor.css         # Estilos del lector y pantalla completa
+│   │   ├── biblioteca.css    # Library interface styles
+│   │   └── visor.css         # Reader and fullscreen styles
 │   └── js/
-│       ├── biblioteca.js     # Lógica de IndexedDB y filtrado
-│       └── visor.js          # Renderizado de PDF y control de PageFlip
-├── index.html                # Pantalla de inicio (Biblioteca)
-├── visor.html                # Pantalla de lectura (Visor)
+│       ├── biblioteca.js     # IndexedDB and search logic
+│       └── visor.js          # PDF rendering and PageFlip controls
+├── index.html                # Main page (Library)
+├── visor.html                # Reading page (Viewer)
 └── README.md
+```
